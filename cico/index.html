@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>walletku — Sistem Keuangan, Cash Flow & Laba Rugi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header Khusus Mode Cetak / Simpan PDF -->
+    <div class="print-header" aria-hidden="true">
+        <div>
+            <h1 id="print-biz-name">walletku</h1>
+            <p id="print-report-name">Laporan Keuangan & Arus Kas</p>
+        </div>
+        <div class="print-meta">
+            Dicetak: <strong id="print-timestamp">-</strong>
+        </div>
+    </div>
+
+    <!-- Topbar -->
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">Wk</div>
+                <div>
+                    <div id="app-brand-name" class="brand-title">walletku</div>
+                    <div id="app-brand-sub" class="brand-sub">Sistem Keuangan & Arus dana</div>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <button type="button" id="btn-theme-toggle" class="btn btn-ghost btn-sm" title="Ganti Tema Terang / Gelap">Mode Gelap</button>
+                <button type="button" id="btn-export-all" class="btn btn-ghost btn-sm" title="Unduh Semua Transaksi CSV">Export CSV</button>
+                <button type="button" id="btn-print" class="btn btn-ghost btn-sm" title="Cetak / Simpan PDF">Cetak / PDF</button>
+                <button type="button" id="btn-settings" class="btn btn-ghost btn-sm">Pengaturan</button>
+                <button type="button" id="btn-top-out" class="btn btn-outline-danger btn-sm">- Cash Out</button>
+                <button type="button" id="btn-top-in" class="btn btn-primary btn-sm">+ Cash In</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigasi Utama -->
+    <nav class="nav-bar" aria-label="Navigasi Modul">
+        <div class="container">
+            <div class="nav-tabs" id="nav-tabs">
+                <div class="nav-indicator" id="nav-indicator"></div>
+                <button type="button" class="nav-tab active" data-tab="overview" data-idx="0">Ringkasan</button>
+                <button type="button" class="nav-tab" data-tab="cashin" data-idx="1">Cash In</button>
+                <button type="button" class="nav-tab" data-tab="cashflow" data-idx="2">Cash Flow & Buku Kas</button>
+                <button type="button" class="nav-tab" data-tab="weekly" data-idx="3">Laba Mingguan</button>
+                <button type="button" class="nav-tab" data-tab="monthly" data-idx="4">Laba Bulanan</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container main-content">
+        <!-- ================================================================
+             1. RINGKASAN (DASHBOARD)
+        ================================================================= -->
+        <section id="view-overview" class="view-panel active">
+            <div class="page-head">
+                <div>
+                    <span class="kicker">RINGKASAN EKSEKUTIF</span>
+                    <h1>Ikhtisar Keuangan & Profitabilitas</h1>
+                </div>
+                <span id="ov-period-chip" class="period-chip">Bulan Berjalan</span>
+            </div>
+
+            <div class="kpi-grid">
+                <article class="kpi-card">
+                    <span class="kpi-label">Saldo Kas Total</span>
+                    <div class="kpi-value" id="ov-balance">Rp 0</div>
+                    <span class="kpi-sub" id="ov-balance-sub">Saldo awal + arus kas bersih</span>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Cash In (Bulan Ini)</span>
+                    <div class="kpi-value text-in" id="ov-cashin">Rp 0</div>
+                    <span class="kpi-sub" id="ov-cashin-sub">0 transaksi masuk</span>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Cash Out (Bulan Ini)</span>
+                    <div class="kpi-value text-out" id="ov-cashout">Rp 0</div>
+                    <span class="kpi-sub" id="ov-cashout-sub">HPP + Operasional + Non-Op</span>
+                </article>
+                <article class="kpi-card kpi-highlight">
+                    <span class="kpi-label">Laba Bersih (Bulan Ini)</span>
+                    <div class="kpi-value" id="ov-netprofit">Rp 0</div>
+                    <span class="kpi-sub" id="ov-netprofit-sub">Net Margin 0.0%</span>
+                </article>
+            </div>
+
+            <div class="grid-2 mb-20">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <span class="kicker">ARUS KAS 7 HARI TERAKHIR</span>
+                            <h3>Perbandingan Cash In vs Cash Out</h3>
+                        </div>
+                        <div class="legend">
+                            <span><i class="dot dot-in"></i>Cash In</span>
+                            <span><i class="dot dot-out"></i>Cash Out</span>
+                        </div>
+                    </div>
+                    <div class="chart-wrap">
+                        <div id="ov-chart" class="bar-grid"></div>
+                        <div id="ov-chart-tip" class="chart-tip hidden"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <span class="kicker">KOMPARASI CEPAT</span>
+                            <h3>Minggu Ini vs Bulan Ini</h3>
+                        </div>
+                    </div>
+                    <div id="ov-compare" class="compare-list"></div>
+                    <div class="sep"></div>
+                    <span class="kicker mb-8">MUTASI BERSIH PER AKUN (DI LUAR SALDO AWAL)</span>
+                    <div id="ov-accounts" class="compare-list"></div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <span class="kicker">BIAYA TERBESAR</span>
+                            <h3>Top Pengeluaran Usaha Bulan Ini</h3>
+                        </div>
+                    </div>
+                    <div id="ov-top-out" class="bar-list"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <span class="kicker">AKTIVITAS TERBARU</span>
+                            <h3>5 Transaksi Terakhir</h3>
+                        </div>
+                        <button type="button" id="ov-go-cashflow" class="btn btn-ghost btn-sm">Buku Kas →</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Kategori</th>
+                                    <th>Akun</th>
+                                    <th class="text-right">Nominal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ov-recent-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             2. CASH IN (ARUS KAS MASUK)
+        ================================================================= -->
+        <section id="view-cashin" class="view-panel">
+            <div class="page-head">
+                <div>
+                    <span class="kicker">KAS MASUK (INFLOW)</span>
+                    <h1>Manajemen Cash In</h1>
+                </div>
+                <button type="button" id="btn-ci-add" class="btn btn-primary btn-sm">+ Catat Cash In</button>
+            </div>
+
+            <div class="kpi-grid">
+                <article class="kpi-card">
+                    <span class="kpi-label">Total Cash In (Bulan Filter)</span>
+                    <div class="kpi-value text-in" id="ci-month-total">Rp 0</div>
+                    <span class="kpi-sub" id="ci-month-count">0 transaksi</span>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Cash In (7 Hari Terakhir)</span>
+                    <div class="kpi-value" id="ci-week-total">Rp 0</div>
+                    <span class="kpi-sub">Total uang masuk pekan berjalan</span>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Pendapatan Usaha (Op)</span>
+                    <div class="kpi-value" id="ci-op-total">Rp 0</div>
+                    <span class="kpi-sub" id="ci-nonop-sub">Non-Op / Modal: Rp 0</span>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Rata-rata per Transaksi</span>
+                    <div class="kpi-value" id="ci-avg">Rp 0</div>
+                    <span class="kpi-sub">Nilai rata-rata nota masuk</span>
+                </article>
+            </div>
+
+            <div class="grid-2 mb-20">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <span class="kicker">SUMBER DANA</span>
+                            <h3>Distribusi per Kategori</h3>
+                        </div>
+                    </div>
+                    <div id="ci-cat-bars" class="bar-list"></div>
+                </div>
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <span class="kicker">KANAL PENERIMAAN</span>
+                            <h3>Distribusi per Akun Kas</h3>
+                        </div>
+                    </div>
+                    <div id="ci-acc-bars" class="bar-list"></div>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <input type="text" id="ci-search" class="input grow" placeholder="Cari deskripsi, kategori, pihak, atau kode...">
+                <input type="month" id="ci-month" class="input w-auto">
+                <select id="ci-cat" class="input w-auto">
+                    <option value="ALL">Semua Kategori</option>
+                </select>
+                <select id="ci-acc" class="input w-auto">
+                    <option value="ALL">Semua Akun</option>
+                    <option value="Kas Tunai">Kas Tunai</option>
+                    <option value="Rekening Bank">Rekening Bank</option>
+                    <option value="QRIS / E-Wallet">QRIS / E-Wallet</option>
+                </select>
+            </div>
+
+            <div class="card card-table">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Kode</th>
+                                <th>Kategori & Keterangan</th>
+                                <th>Qty × Harga</th>
+                                <th>Akun</th>
+                                <th>Kelompok</th>
+                                <th class="text-right">Nominal Masuk</th>
+                                <th class="text-right no-print">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ci-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             3. CASH FLOW & BUKU KAS
+        ================================================================= -->
+        <section id="view-cashflow" class="view-panel">
+            <div class="page-head">
+                <div>
+                    <span class="kicker">ARUS KAS LENGKAP</span>
+                    <h1>Cash Flow & Saldo Berjalan</h1>
+                </div>
+                <div class="head-btns">
+                    <button type="button" id="btn-cf-out" class="btn btn-outline-danger btn-sm">- Cash Out</button>
+                    <button type="button" id="btn-cf-in" class="btn btn-primary btn-sm">+ Cash In</button>
+                </div>
+            </div>
+
+            <div class="equation-bar">
+                <div class="eq-item">
+                    <span>Saldo Awal Periode</span>
+                    <strong id="cf-open">Rp 0</strong>
+                </div>
+                <div class="eq-op">+</div>
+                <div class="eq-item">
+                    <span>Total Cash In</span>
+                    <strong class="text-in" id="cf-in">Rp 0</strong>
+                </div>
+                <div class="eq-op">−</div>
+                <div class="eq-item">
+                    <span>Total Cash Out</span>
+                    <strong class="text-out" id="cf-out">Rp 0</strong>
+                </div>
+                <div class="eq-op">=</div>
+                <div class="eq-item eq-result">
+                    <span>Saldo Akhir (Net CF: <em id="cf-net">Rp 0</em>)</span>
+                    <strong id="cf-close">Rp 0</strong>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <input type="text" id="cf-search" class="input grow" placeholder="Cari keterangan, pihak, atau kode...">
+                <input type="month" id="cf-month" class="input w-auto">
+                <select id="cf-type" class="input w-auto">
+                    <option value="ALL">Semua Jenis</option>
+                    <option value="IN">Cash In (+)</option>
+                    <option value="OUT">Cash Out (-)</option>
+                </select>
+                <select id="cf-group" class="input w-auto">
+                    <option value="ALL">Semua Kelompok</option>
+                    <option value="REVENUE">Pendapatan</option>
+                    <option value="COGS">HPP / Langsung</option>
+                    <option value="OPEX">Operasional (OPEX)</option>
+                    <option value="NON_OP">Non-Operasional</option>
+                </select>
+                <select id="cf-acc" class="input w-auto">
+                    <option value="ALL">Semua Akun</option>
+                    <option value="Kas Tunai">Kas Tunai</option>
+                    <option value="Rekening Bank">Rekening Bank</option>
+                    <option value="QRIS / E-Wallet">QRIS / E-Wallet</option>
+                </select>
+            </div>
+
+            <div class="card card-table">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Kode</th>
+                                <th>Kelompok</th>
+                                <th>Kategori & Keterangan</th>
+                                <th>Akun</th>
+                                <th class="text-right">Masuk</th>
+                                <th class="text-right">Keluar</th>
+                                <th class="text-right" id="cf-balance-col-head">Saldo Total</th>
+                                <th class="text-right no-print">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cf-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             4. RINCIAN KEUNTUNGAN MINGGUAN
+        ================================================================= -->
+        <section id="view-weekly" class="view-panel">
+            <div class="page-head">
+                <div>
+                    <span class="kicker">ANALISIS 7 HARI</span>
+                    <h1>Rincian Keuntungan Mingguan</h1>
+                </div>
+                <div class="period-bar">
+                    <div class="seg-group">
+                        <button type="button" id="wk-rolling" class="seg-btn active">7 Hari Terakhir</button>
+                        <button type="button" id="wk-calendar" class="seg-btn">Sen–Min</button>
+                    </div>
+                    <button type="button" id="wk-prev" class="icon-btn" aria-label="Minggu Sebelumnya">←</button>
+                    <span id="wk-range" class="range-badge">-</span>
+                    <button type="button" id="wk-next" class="icon-btn" aria-label="Minggu Berikutnya">→</button>
+                    <button type="button" id="wk-now" class="btn btn-ghost btn-sm">Terkini</button>
+                    <button type="button" id="wk-csv" class="btn btn-outline btn-sm">CSV Minggu</button>
+                </div>
+            </div>
+
+            <div class="kpi-grid">
+                <article class="kpi-card">
+                    <span class="kpi-label">Pendapatan Usaha</span>
+                    <div class="kpi-value text-in" id="wk-rev">Rp 0</div>
+                    <span class="kpi-sub" id="wk-rev-sub">vs minggu lalu</span>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Total Biaya (HPP + OPEX)</span>
+                    <div class="kpi-value text-out" id="wk-cost">Rp 0</div>
+                    <span class="kpi-sub" id="wk-cost-sub">HPP Rp 0 • OPEX Rp 0</span>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Laba Kotor (Gross Profit)</span>
+                    <div class="kpi-value" id="wk-gross">Rp 0</div>
+                    <span class="kpi-sub" id="wk-gross-sub">Gross Margin 0.0%</span>
+                </article>
+                <article class="kpi-card kpi-highlight">
+                    <span class="kpi-label">Laba Bersih (Net Profit)</span>
+                    <div class="kpi-value" id="wk-net">Rp 0</div>
+                    <span class="kpi-sub" id="wk-net-sub">Net Margin 0.0%</span>
+                </article>
+            </div>
+
+            <div class="insight-bar">
+                <div class="insight-cell">
+                    <span>Hari Profit Tertinggi</span>
+                    <strong id="wk-best">-</strong>
+                </div>
+                <div class="insight-cell">
+                    <span>Rata-rata Laba per Hari</span>
+                    <strong id="wk-avg">Rp 0</strong>
+                </div>
+                <div class="insight-cell">
+                    <span>Net Cash Flow Mingguan</span>
+                    <strong id="wk-cf">Rp 0</strong>
+                </div>
+            </div>
+
+            <div class="card mb-20">
+                <div class="card-head">
+                    <div>
+                        <span class="kicker">GRAFIK HARIAN</span>
+                        <h3>Pendapatan vs Biaya vs Laba Bersih (7 Hari)</h3>
+                    </div>
+                    <div class="legend">
+                        <span><i class="dot dot-in"></i>Pendapatan</span>
+                        <span><i class="dot dot-out"></i>Biaya</span>
+                        <span><i class="dot dot-profit"></i>Laba Bersih</span>
+                    </div>
+                </div>
+                <div class="chart-wrap">
+                    <div id="wk-chart" class="bar-grid"></div>
+                    <div id="wk-chart-tip" class="chart-tip hidden"></div>
+                </div>
+            </div>
+
+            <div class="card card-table">
+                <div class="table-title">
+                    <span class="kicker">TABEL RINCIAN HARIAN</span>
+                    <h3>Detail Keuntungan 7 Hari</h3>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Hari / Tanggal</th>
+                                <th class="text-right">Pendapatan</th>
+                                <th class="text-right">HPP</th>
+                                <th class="text-right">Laba Kotor</th>
+                                <th class="text-right">OPEX</th>
+                                <th class="text-right">Laba Bersih</th>
+                                <th class="text-right">Margin</th>
+                                <th class="text-right">Net Cash Flow</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wk-tbody"></tbody>
+                        <tfoot id="wk-tfoot"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             5. RINCIAN KEUNTUNGAN BULANAN
+        ================================================================= -->
+        <section id="view-monthly" class="view-panel">
+            <div class="page-head">
+                <div>
+                    <span class="kicker">LAPORAN BULANAN</span>
+                    <h1>Rincian Keuntungan Bulanan</h1>
+                </div>
+                <div class="period-bar">
+                    <button type="button" id="mo-prev" class="icon-btn" aria-label="Bulan Sebelumnya">←</button>
+                    <input type="month" id="mo-picker" class="input w-auto">
+                    <button type="button" id="mo-next" class="icon-btn" aria-label="Bulan Berikutnya">→</button>
+                    <button type="button" id="mo-now" class="btn btn-ghost btn-sm">Bulan Ini</button>
+                    <button type="button" id="mo-csv" class="btn btn-outline btn-sm">CSV Bulan</button>
+                </div>
+            </div>
+
+            <div class="kpi-grid">
+                <article class="kpi-card">
+                    <span class="kpi-label">Pendapatan Bulanan</span>
+                    <div class="kpi-value text-in" id="mo-rev">Rp 0</div>
+                    <span class="kpi-sub" id="mo-rev-sub">vs bulan lalu</span>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Total HPP & OPEX</span>
+                    <div class="kpi-value text-out" id="mo-cost">Rp 0</div>
+                    <span class="kpi-sub" id="mo-cost-sub">HPP Rp 0 • OPEX Rp 0</span>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Laba Kotor Bulanan</span>
+                    <div class="kpi-value" id="mo-gross">Rp 0</div>
+                    <span class="kpi-sub" id="mo-gross-sub">Gross Margin 0.0%</span>
+                </article>
+                <article class="kpi-card kpi-highlight">
+                    <span class="kpi-label">Laba Bersih Bulanan</span>
+                    <div class="kpi-value" id="mo-net">Rp 0</div>
+                    <span class="kpi-sub" id="mo-net-sub">Net Margin 0.0%</span>
+                </article>
+            </div>
+
+            <div class="grid-2 mb-20">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <span class="kicker">LAPORAN LABA RUGI</span>
+                            <h3>Rekonsiliasi Laba vs Arus Kas</h3>
+                        </div>
+                    </div>
+                    <div id="mo-pnl" class="pnl-list"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <span class="kicker">DISTRIBUSI MINGGUAN</span>
+                            <h3>Laba Bersih Minggu 1 – 5</h3>
+                        </div>
+                    </div>
+                    <div id="mo-chart" class="bar-grid bar-grid-5"></div>
+                    <div class="sep"></div>
+                    <span class="kicker mb-8">PORSI PENGELUARAN (HPP vs OPEX vs NON-OP)</span>
+                    <div id="mo-expense-bars" class="bar-list"></div>
+                </div>
+            </div>
+
+            <div class="card card-table">
+                <div class="table-title">
+                    <span class="kicker">REKAPITULASI MINGGUAN DALAM BULAN</span>
+                    <h3>Rincian Minggu 1 – 5</h3>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Minggu / Rentang</th>
+                                <th class="text-right">Pendapatan</th>
+                                <th class="text-right">HPP</th>
+                                <th class="text-right">OPEX</th>
+                                <th class="text-right">Laba Kotor</th>
+                                <th class="text-right">Laba Bersih</th>
+                                <th class="text-right">Margin</th>
+                                <th class="text-right">Non-Op Net</th>
+                                <th class="text-right">Net Cash Flow</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mo-tbody"></tbody>
+                        <tfoot id="mo-tfoot"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Slide-Over Drawer (Input Transaksi & Pengaturan) -->
+    <div id="drawer-overlay" class="overlay" aria-hidden="true">
+        <aside id="drawer-panel" class="drawer" role="dialog" aria-modal="true">
+            <div class="drawer-head">
+                <div>
+                    <span id="drawer-kicker" class="kicker">FORM INPUT</span>
+                    <h2 id="drawer-title">Catat Transaksi</h2>
+                </div>
+                <button type="button" id="drawer-close" class="icon-btn" aria-label="Tutup">×</button>
+            </div>
+            <div id="drawer-content"></div>
+        </aside>
+    </div>
+
+    <!-- Modal Konfirmasi -->
+    <div id="confirm-overlay" class="modal-overlay" aria-hidden="true">
+        <div class="modal" role="alertdialog" aria-modal="true">
+            <span class="kicker">KONFIRMASI</span>
+            <h3>Lanjutkan Tindakan?</h3>
+            <p id="confirm-text">Data yang dihapus tidak bisa dikembalikan.</p>
+            <div class="modal-btns">
+                <button type="button" id="confirm-cancel" class="btn btn-outline btn-sm">Batal</button>
+                <button type="button" id="confirm-yes" class="btn btn-danger btn-sm">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+
+    <!-- Urutan script penting (kompatibel file:// maupun Live Server) -->
+    <script src="js/data.js"></script>
+    <script src="js/calculator.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
